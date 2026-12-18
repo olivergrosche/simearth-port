@@ -58,6 +58,11 @@ a folder inside it works.
 3. `FREI=1 port/android/build-apk.sh`: the Android app (Android SDK 35 and JDK 17, no Gradle; paths at the top of the script)
 4. `port/windows/build.sh <version>`: the Windows program (MSYS2 UCRT64 gcc, `WebView2Loader.dll` from the NuGet package `Microsoft.Web.WebView2`)
 
+## How it was made
+
+Made by olivergrosche with **Claude (Anthropic) as an AI assistant**: the reverse engineering, the code and the documentation were written
+largely by the AI, directed and play-tested by the owner.
+
 ## Legal
 
 Not affiliated with or endorsed by Electronic Arts or Maxis. SimEarth is a trademark of its owner. This project contains no graphics, texts,
