@@ -1,0 +1,12 @@
+orig/
+bin/
+gfx/
+ghidra/proj/
+ghidra/out/
+ghidra/out2/
+__pycache__/
+re_loop_sessions/
+docs/entwurf/
+port/android/res/mipmap-xxxhdpi/
+*.keystore
+port/build-test/

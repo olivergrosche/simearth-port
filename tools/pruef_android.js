@@ -1,0 +1,38 @@
+// Prüft die Android-Ausgabe ohne Spieldaten als eigene Test-App (FREI=1 SIMEARTH_PACKAGE=...test build-apk.sh debug), stumm, neben der normalen App.
+//   node pruef_android.js <Gerät> [Bilderordner]      räumt die Test-App am Ende weg; MIT_AUSWAHL=1 lässt sie stehen
+const{execFileSync}=require('child_process'),fs=require('fs'),R=__dirname+'/..',ADB=process.env.HOME?process.env.HOME+'/dev/android-sdk/platform-tools/adb.exe':'adb',G=process.argv[2],BILD=process.argv[3],P='io.github.olivergrosche.simearth.test';
+const adb=(...a)=>execFileSync(ADB,['-s',G,...a],{encoding:'utf8',maxBuffer:1<<26,stdio:['ignore','pipe','pipe']}).trim(),warte=ms=>new Promise(r=>setTimeout(r,ms));let n=0,f=0;const ok=(w,b,x='')=>{n++;if(!b)f++;console.log(b?'  ok  ':'FEHLER',w,x)};
+async function verbinde(...mehr){
+ adb('shell','am','start','-n',P+'/io.github.olivergrosche.simearth.MainActivity','--ez','stumm','true',...mehr);let pid='';for(let i=0;i<40&&!pid;i++){await warte(250);try{pid=adb('shell','pidof',P)}catch(_){}}
+ await warte(1500);adb('forward','tcp:9334','localabstract:webview_devtools_remote_'+pid);let t;for(let i=0;i<40&&!t;i++){try{t=(await(await fetch('http://127.0.0.1:9334/json')).json()).find(x=>x.type==='page')}catch(_){}if(!t)await warte(250)}
+ if(!t)throw new Error('keine Seite');const w=new WebSocket(t.webSocketDebuggerUrl);await new Promise((r,x)=>{w.onopen=r;w.onerror=x});let k=0;const offen=new Map,meldungen=[];
+ w.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){offen.get(m.id)?.(m);offen.delete(m.id)}else if(m.method==='Runtime.exceptionThrown')meldungen.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text)};
+ const ruf=(method,params={})=>new Promise((r,x)=>{const i=++k,u=setTimeout(()=>x(new Error('keine Antwort: '+method)),30000);offen.set(i,m=>{clearTimeout(u);r(m)});w.send(JSON.stringify({id:i,method,params}))});await ruf('Runtime.enable');
+ const js=async x=>{const r=await ruf('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true,replMode:true});if(r.result.exceptionDetails)throw new Error(r.result.exceptionDetails.exception?.description||r.result.exceptionDetails.text);return r.result.result.value};
+ return{js,ruf,meldungen,zu:()=>w.close(),bis:async(x,ms=20000)=>{const t0=Date.now();while(Date.now()-t0<ms){try{if(await js(x))return true}catch(_){}await warte(200)}return false},bild:async d=>{if(BILD)fs.writeFileSync(BILD+'/'+d,execFileSync(ADB,['-s',G,'exec-out','screencap','-p'],{maxBuffer:1<<27}))}};
+}
+const titel="!document.querySelector('#einricht')&&typeof G!=='undefined'&&G.titel===1&&!!document.querySelector('.titelwahl')";
+(async()=>{
+ try{adb('uninstall',P)}catch(_){}
+ ok('installiert',/Success/.test(adb('install',R+'/bin/frei/test.apk')));let s=await verbinde();
+ ok('Einrichtung',await s.bis("document.querySelectorAll('#einricht button').length===3"));await s.bild('a1.png');console.log('       ',await s.js("navigator.userAgent.match(/Chrome\\/[0-9]+/)[0]+' '+innerWidth+'x'+innerHeight+' '+SPR"));
+ /* Ordner: das Einlesen hinter der Ordnerauswahl, mit einem eigenen Dokumentenordner samt Nachbarspiel */
+ {const T='/data/local/tmp/simtest';adb('shell','rm -rf '+T+'; mkdir -p '+T+'/baum/Maxis '+T+'/baum/Andere');adb('push',R+'/orig/win',T+'/baum/Maxis/');for(const x of['simearth.exe','language.dat','language.ndx','shared.dat'])adb('shell','mkdir -p '+T+'/baum/Maxis/tief/dos');for(const x of['simearth.exe','language.dat','language.ndx','shared.dat'])adb('push',R+'/orig/dos/'+x,T+'/baum/Maxis/tief/dos/'+x);
+  adb('shell','echo fremd > '+T+'/baum/Andere/SHARED.DAT; echo fremd > '+T+'/baum/Andere/LANGUAGE.DAT; chmod -R a+rX '+T+'; run-as '+P+' cp -r '+T+'/baum files/; rm -rf '+T);
+  s.zu();adb('shell','am','force-stop',P);s=await verbinde('-d','content://simearth.test.ordner/tree/baum');await s.bis("document.querySelectorAll('#einricht button').length===3");await s.js("document.querySelector('#einricht button').click()");
+  ok('Ordner eingelesen, Titelbild',await s.bis(titel));ok('richtige Dateien, nichts Fremdes',await s.js("DATA.adlib&&DATA.deutscheTexte&&JSON.parse(Geraet.dateien()).every(f=>Geraet.datei(f).length>30)"),await s.js('JSON.parse(Geraet.dateien()).length'));ok('keine Fehlermeldungen',!s.meldungen.length,s.meldungen.join('|'));s.zu();adb('shell','pm clear '+P);s=await verbinde();ok('wieder leer',await s.bis("document.querySelectorAll('#einricht button').length===3"))}
+ /* ZIP wie aus der Dateiauswahl: dieselbe Funktion bekommt eine Datei aus dem Speicher */
+ const z=execFileSync('py',['-3','-I','-c','import sys,io,os,zipfile\no=io.BytesIO();z=zipfile.ZipFile(o,"w",zipfile.ZIP_DEFLATED)\nfor d in("win","dos"):\n  for x in os.listdir(sys.argv[1]+"/"+d):\n    if x.lower().endswith((".exe",".dat",".ndx")): z.write(sys.argv[1]+"/"+d+"/"+x,"SimEarth/"+d+"/"+x)\nz.close();sys.stdout.buffer.write(o.getvalue())',R+'/orig'],{maxBuffer:1<<26}).toString('base64');
+ await s.js('window.__z=""');for(let i=0;i<z.length;i+=400000)await s.js('window.__z+="'+z.slice(i,i+400000)+'"');
+ await s.js(`HTMLInputElement.prototype.click=function(){const d=new DataTransfer;d.items.add(new File([Uint8Array.from(atob(window.__z),c=>c.charCodeAt(0))],'simearth.zip'));this.files=d.files;this.onchange()};[...document.querySelectorAll('#einricht button')][1].click()`);
+ ok('ZIP eingelesen, Titelbild',await s.bis(titel));ok('AdLib und deutsche Texte',await s.js('DATA.adlib&&DATA.deutscheTexte'));ok('Dateien abgelegt',await s.js('JSON.parse(Geraet.dateien()).length===8'),await s.js('Geraet.dateien()'));
+ ok('fremde Pfade abgelehnt',await s.js("!Geraet.legeAb('windows/../x','AA')&&!Geraet.legeAb('dos/x.txt','AA')&&Geraet.datei('../se.ein.json')==null"));
+ await s.js("document.querySelector('#titel').hidden=true;G.titel=0;neuesSpiel(8,1,1);G.name='Testerde';G.tempo=3;zeit()");await warte(1500);await s.bild('a2.png');
+ console.log('        Bildzeiten',await s.js("await new Promise(r=>{const a=[];let l=performance.now(),n=0;setTimeout(()=>r('nur '+n+' Bilder'),9000);const f=t=>{a.push(t-l);l=t;if(++n<300)requestAnimationFrame(f);else{a.sort((x,y)=>x-y);r('Mitte '+a[150].toFixed(1)+' ms, 99 % '+a[297].toFixed(1)+' ms')}};requestAnimationFrame(f)})"));
+ ok('gespeichert',await s.js("ablegenAls()"));for(let i=0;i<5;i++){adb('shell','am start -n com.android.settings/.Settings >/dev/null 2>&1 & am start -n '+P+'/io.github.olivergrosche.simearth.MainActivity --ez stumm true >/dev/null');await warte(700)}
+ ok('nach kurzen Unterbrechungen läuft es weiter',await s.js("document.visibilityState==='visible'")&&await s.js("await new Promise(r=>{let n=0;const f=()=>{n++;requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>r(n>30),1500)})"));
+ await s.js('autosichern()');ok('keine Fehlermeldungen',!s.meldungen.length,s.meldungen.join('|'));s.zu();
+ adb('shell','am','force-stop',P);s=await verbinde();ok('zweiter Start ohne Einrichtung',await s.bis(titel));ok('Weiterspielen angeboten',await s.js("/Weiterspielen|Continue/.test(document.querySelector('.titelwahl').innerText)"));await s.js("document.querySelector('.titelwahl button').click()");ok('derselbe Planet',await s.js('G.name')==='Testerde');
+ s.js("spracheSetzen(SPR==='de'?'en':'de')").catch(()=>{});await warte(1500);ok('Sprache umgeschaltet',await s.bis(titel));await s.bild('a3.png');ok('keine Fehlermeldungen',!s.meldungen.length,s.meldungen.join('|'));s.zu();
+ adb('forward','--remove','tcp:9334');adb('shell','am','force-stop',P);if(!process.env.MIT_AUSWAHL)adb('uninstall',P);console.log(n,'Prüfungen,',f,'Fehler');process.exit(f?1:0);
+})().catch(e=>{console.error('ABBRUCH',e.message);process.exit(1)});

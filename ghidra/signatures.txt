@@ -1,0 +1,99 @@
+# addr ret args   (far cdecl)
+1058:0239 i16 i16:n
+1058:02b4 i16 i16:n
+1030:0000 void i16:idx i32:value
+1038:0000 void
+1038:07d3 void
+1038:09e4 void
+1038:0a56 i32 i32:gas
+1038:0af8 void
+1038:0be0 i16 i16:x i16:y
+1038:0e11 i16 i16:x i16:y
+1038:0f14 void i16:n
+1038:0fce void
+1038:101e void
+1038:10d9 void i16:n
+1038:11ee void
+1038:129e void i16:stepx i16:stepy
+1038:1323 void i16:stepx i16:stepy
+1038:140c void
+1038:14d9 void
+1038:1655 void
+1038:16bd void
+1038:17fa void i16:x i16:y
+1038:1926 void
+1038:1a7a void
+1038:1afe void i16:x i16:y i16:type
+1038:1b8b void i16:x i16:y i16:type
+1038:21ad void i16:x i16:y i16:type
+1038:226b void i16:x i16:y i16:dir
+1038:2514 void
+1038:2ea1 void i16:hint
+1038:2ee8 void
+1038:2faa void i16:cls
+1038:3051 void i16:x i16:y i16:tech
+1038:30d5 void
+1038:3103 void
+1038:3a6e void i16:x i16:y
+1038:3d3b i16 i16:x i16:y i16:city
+1038:3e88 i16 i16:x i16:y i16:tech
+1038:3f9c i16 i16:x i16:y
+1038:40b2 void
+1038:431c void
+1038:45b0 void
+1038:463f void
+1038:4756 void i16:lat
+1038:47de void
+1038:495f void
+1038:4ad0 void
+1038:4e50 void
+1038:5078 void i16:x i16:y
+1038:52d3 i16 i16:x i16:y i16:life
+1038:5432 void i16:x i16:y
+1038:55bf i16 i16:x i16:y i16:life
+1038:5758 void
+1038:581a void i16:phase
+1038:5a92 void
+1038:5c00 void
+1038:5c1a void
+1038:5c3a void
+1038:5e05 void i16:x0 i16:y0
+1038:5ec6 void
+1038:64d0 void
+1038:6ada void
+1038:7098 i16 i16:x i16:y
+1038:723c void
+1038:7522 void i16:x i16:y
+1038:7678 void
+1038:76b5 void
+1038:7701 void i16:frame
+1038:778d void
+1038:7888 void
+1038:79b9 void
+1038:7d19 void
+1038:7d76 void
+1038:7c1c void i16:a i16:b i16:c
+1038:7dc5 i16 i16:n
+1038:7e1f i16 i16:n
+1038:7e50 i16 i16:n
+1038:7e9a void
+1038:7ecf void i16:rough
+1038:7f98 void i16:step i16:amp
+1038:80fc i16 i16:x i16:y
+1040:0000 void i32:myr i32:yr
+1040:0051 void i32:dy
+1058:02f4 void
+1058:03a8 void i16:x i16:y
+1058:0410 void
+1058:04e3 void i16:x i16:y
+1058:05cb void
+1058:0700 void i16:x i16:y
+1058:075c void
+1058:0811 void
+1058:0937 void u16:classes i16:sapient i16:gasSet i16:terrain i16:seaMode i16:fossil i16:atomic i16:life i16:biomes i16:magma i16:cities
+1058:101b void
+1058:114d void
+1058:11e2 void
+1000:3bfc void i16:n
+1010:1b48 void i16:x i16:y
+1050:1714 void u16:o u16:s

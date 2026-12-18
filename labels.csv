@@ -1,0 +1,157 @@
+# addr,name,comment,size  (WGAIA.EXE; selectors as in Ghidra: 1000+8*(seg-1))
+1090:980c,tileMap,"u16[128][64] bits0-4 altitude, 5-7 biome, 8-9 city pop, 10-12 tech level, 13 terraformer, 14 lightly inhabited, 15 ocean",0x4000
+1090:73fc,lifeMap,"u8[128][64] high nibble class, low nibble species",0x2000
+1090:d974,seaTemp,"u8[64][32]",0x800
+1090:e178,seaCurrent,"u8[64][32]",0x800
+1098:ca08,magmaMap,"u8[64][32] high nibble speed cm/yr, low 3 bits direction",0x800
+1090:1022,eventMap,"u8[64][32] high nibble event type",0x800
+1098:4494,airTemp,"u8[64][32] C = (v-70)/4",0x800
+1098:d212,rainMap,"u8[64][32] cm/yr",0x800
+1090:2148,windMap,"u8[64][32] 0 calm, 1-8 direction",0x800
+1090:1cc2,history,"u16[576] graph history",0x480
+10a0:4400,TimeScale,"1 geologic 2 evolution 3 civilization 4 technology 5 daisyworld 6 terraform?",2
+10a0:4402,simTick,"incremented by DoGAIASim",2
+10a0:4410,seaLevel,"altitude below = ocean",2
+10a0:4678,Scenario,"current scenario, 9 = Mars 10 = Venus",2
+1098:c81e,hintTick,"",2
+1098:d20e,g_d20e,"",1
+1098:4dda,sapienTech,"u16[80]",0xa0
+1000:37dd,DoGAIASim
+1000:767e,dprintf_nop
+1030:0000,SetHistory
+1058:0239,SGIRand
+1058:14de,msgFmt
+1008:2842,ldiv
+1008:28dc,lmul
+1038:2c1c,SimHints
+1038:5758,SimGeologic
+1038:5c3a,SimEvolution
+1038:5ec6,SimCivilization
+1038:64d0,SimTechnology
+1038:6ada,SimDaisy
+1010:2f7d,UI_InfoClimate
+1010:32d6,UI_InfoAltitude
+1010:2825,UI_InfoBiome
+1010:2abb,UI_InfoLife
+1010:2cd8,UI_InfoCity
+1078:0000,LoadPlanet
+1078:026c,SavePlanet
+1008:29ae,lshl
+1008:29ba,lshr
+1008:2822,lshr_assign
+1008:250e,far_memcpy
+1000:3bfc,YieldToWindows
+1090:fdbc,atmN2,"gas budget long[6]",4
+1090:fdc0,atmO2,">20% of total -> wildfires",4
+1090:fdc4,atmDust,"x0.95 per cycle, cools",4
+1090:fdc8,atmH2O,"",4
+1090:fdcc,atmCO2,"<700 limits plants",4
+1090:fdd0,atmCH4,"",4
+1090:ff96,atmTotal,"sum of gases + 1",4
+1090:fde8,plantCO2Penalty,"",2
+1098:4f40,lifeCount,"int[16] tiles per class (running count)",0x20
+1098:4f90,lifeBest,"int[16]",0x20
+1098:dada,biomeCount,"long[8]",0x20
+1098:dafc,sapientPop,"long[8]?",0x20
+1090:193a,terraCount,"long[8] terraformer count",0x20
+1098:da38,biomeHistory,"long[8][5] percent",0xa0
+1098:4e7c,bioMass,"",4
+1090:101e,population,"",4
+1090:e174,animalBiomass,"",4
+1098:c8e6,oceanArea,"",4
+1098:dcb6,sapientClass,"",2
+10a0:440c,techLevel,"",2
+1098:ca04,iceOrTempFlag,"",2
+1038:0000,DoGasCycle
+1038:07d3,UpdateAtmosphere
+1038:09e4,IgniteFires
+1038:0a56,GasToGraphScale
+1038:0be0,BiomeForTile
+1038:5078,LifeStepTile
+1038:3a6e,CivStepTile
+1038:3103,CivEconomy
+1038:1afe,StartEvent
+1038:1b8b,ApplyEvent
+1038:2514,DoEvents
+1038:1926,SetSeaLevel
+1040:0051,AdvanceDate,"years in 10a0:467c, Myr in 10a0:4680; end at 10000 Myr"
+1040:0000,SetDate
+1058:0937,NewPlanet
+10a0:467c,yearsInMyr,"",4
+10a0:4680,millionYears,"",4
+10a0:4684,omegaEnergy,"",4
+10a0:4688,omegaEnergyMax,"",4
+1038:09e4,IgniteFires,"called when O2 > 20%"
+1038:0af8,UpdateIceAge,"biome statistics -> sea level -1/0/+1, hints 14/15"
+1038:0e11,BiomeForNewTile
+1038:0f14,GeologyStep,"drift, hot spots, erosion, meteors, sea level"
+1038:0fce,RandomMeteor
+1038:101e,UpdateFossilAndOceanPools,"decay 31/32"
+1038:10d9,CountAltitudeHistogram,"?"
+1038:11ee,MagmaGenerate,"fractal fill"
+1038:129e,MagmaFillX
+1038:1323,MagmaFillY
+1038:140c,DriftStep
+1038:17fa,DriftMoveTile,"recursive, depth < 180"
+1038:14d9,ErosionStep
+1038:1655,RandomVolcano
+1038:16bd,MagmaStep
+1038:1a7a,AverageAltitude
+1038:21ad,FindEventSite,"?"
+1038:226b,StartEarthquake
+1038:240d,EventTileForView,"display helper, reads only"
+1038:2ea1,ShowHint
+1038:2ee8,CheckTerraformDone,"Mars/Venus -> normal game"
+1038:2faa,InitCivForClass
+1038:3051,PlaceCity
+1038:30d5,TriggerExodus
+1038:3d3b,CivSpread
+1038:3e88,CitySiteOk,"?"
+1038:3f9c,CityAdjustPop
+1038:40b2,SolarHeatSimple
+1038:431c,SolarHeatFull
+1038:45b0,DiffuseSeaTemp
+1038:463f,DiffuseAirTemp
+1038:4756,UpdateIceCaps,"? boiling-ocean warning"
+1038:47de,AirHeatTransport,"?"
+1038:495f,WindStep
+1038:4ad0,SeaCurrentStep
+1038:4d25,SeaCurrentHelper
+1038:4e50,RainStep
+1038:52d3,LifeSpread
+1038:5432,OceanLifeStep,"geologic age microbes"
+1038:55bf,OceanLifeSpread
+1038:56bc,ExtinctionMessage,"UI only"
+1038:581a,GeologicLifeScan,"origin of life, creation of oceans"
+1038:5a92,GeologicClimate
+1038:5e05,BiomeAndLifeScan
+1038:7098,DaisyForTile
+1038:723c,DaisyClimate
+1038:7522,DaisyCritters
+1038:76b5,EarthDriftNextFrame
+1038:7678,EarthDriftInit
+1038:7701,LoadEarthFrame,"resource type 9 id 1000+n (n<=31), 1024 bytes"
+1038:7888,EarthDriftBlend
+1038:79b9,EarthDriftApply
+1038:7aa4,EasterEggs,"typed cheat words, not part of the simulation"
+1038:7dc5,RandMaxOf2
+1038:7e50,RandMinOf2Signed
+1038:7ecf,GenerateTerrain
+1038:7e9a,SeedTerrain
+1038:7f98,FractalTerrain
+1030:4183,ApplySliders,"slider values 1098:4d16[40] -> working parameters"
+1058:04e3,BeginCivilizationAge
+1058:03a8,BeginEvolutionAge
+1058:0700,BeginTechnologyAge
+1058:075c,FallBackToGeologic
+1010:407f,ProcessWand,"player tools"
+1000:07aa,TimerTick,"55 ms; DoGAIASim, energy, DoEvents, window refresh"
+1000:6a00,UI_StoryDialog
+1000:656c,UI_Alert3Lines
+1000:60e6,UI_ClassMessage
+1000:61bc,UI_TechMessage
+1000:6c7f,UI_TechMessage2
+1010:1b48,UI_CenterOnTile
+1010:04a7,UI_StatusText
+1030:4ea0,UI_GaiaMood
+1030:4732,UI_GaiaFace,"uses SGIRand!"

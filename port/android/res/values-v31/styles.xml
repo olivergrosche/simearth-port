@@ -1,0 +1,1 @@
+<resources><style name="Schwarz" parent="@android:style/Theme.Black.NoTitleBar.Fullscreen"><item name="android:windowSplashScreenBackground">#000000</item></style></resources>
